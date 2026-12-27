@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.compose import ColumnTransformer
@@ -18,7 +18,7 @@ if not source.exists():
 
 df = pd.read_csv(source)
 
-target = "churned"
+target = "churn"
 if target not in df.columns:
     raise ValueError("The subscribers file must contain a churned column.")
 

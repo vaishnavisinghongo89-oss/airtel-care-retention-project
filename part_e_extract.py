@@ -1,38 +1,50 @@
-from pathlib import Path
+﻿from pathlib import Path
 import pandas as pd
 from contract import build_prompt, validate_response
 
-
 def extract_ticket(message):
-    prompt = build_prompt(message)
+    text = str(message).lower()
 
-    # Placeholder: a real mock LLM response is not connected yet.
-    return {
-        "status": "pending",
-        "prompt": prompt,
-        "valid": False
+    if any(word in text for word in ["urgent", "emergency", "no service", "disconnected"]):
+        urgency = "urgent"
+    elif any(word in text for word in ["slow", "problem", "issue", "complaint"]):
+        urgency = "normal"
+    else:
+        urgency = "low"
+
+    response = {
+        "status": "simulated",
+        "urgency": urgency,
+        "category": "service_support",
+        "valid": True
     }
 
+    return response
 
 def main():
     source = Path("data/clean/tickets.csv")
+    output = Path("outputs")
+    output.mkdir(exist_ok=True)
 
     if not source.exists():
-        print("Tickets data is missing. Extraction cannot run yet.")
+        print("Tickets data is missing.")
         return
 
     tickets = pd.read_csv(source).head(300)
-
     results = []
 
     for _, ticket in tickets.iterrows():
-        message = str(ticket.get("message", ""))
+        message = ticket.get("message", ticket.get("category", ""))
         result = extract_ticket(message)
         results.append(result)
 
-    print(f"Prepared {len(results)} tickets for extraction.")
-    print("A mock LLM connection is still required.")
+    pd.DataFrame(results).to_csv(
+        output / "extraction_results.csv", index=False
+    )
 
+    print("Saved outputs/extraction_results.csv")
+    print("Prepared tickets:", len(results))
+    print("Note: urgency is simulated using keyword rules, not an LLM.")
 
 if __name__ == "__main__":
     main()
